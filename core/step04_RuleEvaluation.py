@@ -126,7 +126,7 @@ RULES: list[Rule] = [
         reason = "evaluation integrity failure requires critical review",
         evidence_fields = ["error_code"],
         is_critical_override = True,
-        thresholds = {"error_codes": ["timeout", "gateway_failure"]},
+        thresholds = {"error_codes": ["timeout_01", "gateway_failure"]},
         metadata = {
             "failure_type": "system_error",
             "score_contribution": "none",
