@@ -4,7 +4,7 @@ FastAPI의 Alert를 조회하는 한국어 대시보드다. 목록 조회·더�
 
 ## 로컬 실행
 
-저장소 루트에서 실행한다. Python 3.11 이상을 사용하며, 프론트 회귀 테스트에는 Node.js 24 이상이 필요하다. npm 설치나 별도 프론트 서버는 필요 없다.
+저장소 루트에서 실행한다. Python 3.11 이상을 사용한다. npm 설치나 별도 프론트 서버는 필요 없다.
 
 ```powershell
 python -m venv .venv
@@ -48,24 +48,32 @@ python frontend/build_web.py
 
 ## 검증
 
-저장소 루트에서 실행한다. 아래 명령은 빌드, 프론트 동작·출력 안전성, 합성 예시의 core 결과, 실행기·대시보드 API 경계를 확인한다.
+CI는 대시보드 빌드, 생성 JavaScript 구문 검사(Node.js 24) 및 `tests/`의 Python 테스트를 실행한다. Playwright 테스트는 별도로 실행한다.
+
+저장소 루트에서 가상환경을 활성화한 뒤 브라우저 테스트 의존성과 Chromium을 설치한다.
 
 ```powershell
-python frontend/build_web.py
-node --test --test-isolation=none frontend/tests/*.test.mjs
-python -B frontend/tests/output-safety.test.py
-python -B frontend/tests/verify-core-examples.py
-.\.venv\Scripts\python.exe -m pytest -q tests frontend/tests/test_local_launcher.py
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-e2e.txt
+python -m playwright install chromium
 ```
 
-CI도 이 검증과 생성 JavaScript 구문 검사를 실행한다. 기본 `python -m pytest`만으로는 Node·출력 안전성·core 예시·실행기 검증 전체가 실행되지 않는다. Node 테스트에는 제한된 DOM 대역을 사용하므로 실제 Chrome의 레이아웃·포커스·네트워크 동작은 아래 브라우저 검증으로 별도 확인한다.
-
-실제 HTTP와 브라우저까지 확인할 때는 **새 빈 격리 DB**를 사용한다. 첫 명령은 별도 터미널에서 계속 실행하고, 나머지는 다른 터미널에서 순서대로 실행한다. HTTP 검증 스크립트가 합성 Alert 240건을 생성하므로 기존 사용자·시연 DB에는 실행하지 않는다.
+첫 번째 터미널에서 **실습 전용 DB**를 지정해 서버를 시작한다. 사용자 DB나 시연용 DB를 사용하지 않는다.
 
 ```powershell
-.\.venv\Scripts\python.exe c2_dashboard_local.py --db ../frontend-qa-new/alerts.db --port 8001
-.\.venv\Scripts\python.exe frontend/tests/verify-query-controls.py --db ../frontend-qa-new/alerts.db --port 8001 --output ../frontend-qa-new/http-evidence.json
-node frontend/tests/browser-query-controls.mjs --evidence ../frontend-qa-new/http-evidence.json --output ../frontend-qa-new/browser-run
+python c2_dashboard_local.py --db ../playwright-practice/alerts.db --port 8001
 ```
 
-브라우저 검증에는 Chrome과 Playwright가 별도로 필요하다. Playwright 모듈 경로는 필요하면 `--playwright '설치된 패키지/index.mjs'`로 지정한다. `--output`에는 존재하지 않는 새 브라우저 증거 폴더를 사용한다. DB·HAR·스크린샷 등 실행별 증거는 Git 밖에 보관한다. 이 검증은 접근성 표준 전체 준수나 운영 배포 검증을 뜻하지 않는다.
+서버가 실행 중인 상태에서 두 번째 터미널에서 테스트를 실행한다.
+
+```powershell
+python -m pytest frontend/test_dashboard_e2e.py -v --headed
+```
+
+`--headed`를 생략하면 브라우저 창 없이 실행된다. 종료 후 첫 번째 터미널에서 Ctrl+C로 서버를 정지한다.
+
+- Smoke test: HTTP 200 및 대시보드 제목 표시를 검증한다.
+- Alert flow: 실제 POST 평가 결과와 목록의 이벤트 ID·WARN 표시, 상세 클릭 후 이벤트 ID·생성 trace ID를 검증한다.
+- 실행마다 고유 이벤트 ID를 사용하지만 DB는 자동 초기화되지 않으며 테스트 데이터가 누적된다.
+- 서버 실행은 수동이며 포트 8001에는 반드시 실습용 서버만 실행한다.
+- 필터·페이지네이션·장애 복구·출력 안전성 및 전체 접근성 검증을 대체하지 않는다.
