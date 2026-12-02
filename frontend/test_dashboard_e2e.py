@@ -57,6 +57,7 @@ def test_alert_flow(page: Page):
     expect(row).to_be_visible()
     expect(row).to_contain_text(event_id)
     expect(row.locator(".sev")).to_have_text("WARN")
+    expect(row.locator(".review-status")).to_have_text("검토 필요")
 
     # 5. 상세 보기 버튼 클릭
     row.locator("[data-select]").click()
