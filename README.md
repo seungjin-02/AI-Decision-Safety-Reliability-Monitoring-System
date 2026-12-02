@@ -457,7 +457,7 @@ recommended_actions:
 
 ## 테스트 전략
 
-Python 테스트는 `tests/`의 여섯 영역과 별도 프론트 실행기 테스트로 구성됩니다. 프론트 상태·렌더링 회귀는 Node 테스트로 검증하며, 실제 HTTP와 브라우저 검증은 별도로 실행합니다.
+Python 테스트는 `tests/`의 여섯 영역으로 구성됩니다. 실제 HTTP와 브라우저를 사용하는 Playwright 테스트는 `frontend/test_dashboard_e2e.py`에서 별도로 실행합니다.
 
 ```text
 tests/
@@ -701,6 +701,8 @@ Python 기본 테스트 실행 (`pytest.ini`의 기본 대상은 `tests/`):
 python -m pytest -v
 ```
 
+CI는 대시보드 빌드, 생성 JavaScript 구문 검사 및 기본 Python 테스트를 실행합니다. 브라우저 테스트의 설치·실행 방법은 [프론트 안내](frontend/README.md#검증)를 참고하세요.
+
 Unit tests:
 
 ```bash
@@ -807,7 +809,7 @@ python -m pytest tests/Benchmark_Test -v
 - 단위·통합·설계 불변 조건·API·DB·벤치마크 workload 테스트
 - 고정된 1,000건 workload와 3회 벤치마크 기준선, GitHub Actions CI
 - 같은 출처의 `/dashboard/`, 조건 조회·더보기·ID 상세 조회와 세 가지 읽기 보기
-- 프론트 상태·출력 안전성·core 예시 비교·실행기 검증의 CI 연결
+- Python Playwright 기반 대시보드 접근 및 API 평가 결과의 목록·상세 표시 검증 (별도 실행)
 
 현재 제공하지 않는 항목은 다음과 같습니다 (구현 일정은 정하지 않았습니다).
 
