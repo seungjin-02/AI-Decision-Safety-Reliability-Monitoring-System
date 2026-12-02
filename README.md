@@ -614,7 +614,7 @@ tests/
 frontend/
   src/
   fixtures/
-  tests/
+  test_dashboard_e2e.py
   build_web.py
   README.md
   DESIGN.md
@@ -700,18 +700,6 @@ Python 기본 테스트 실행 (`pytest.ini`의 기본 대상은 `tests/`):
 ```bash
 python -m pytest -v
 ```
-
-CI와 같은 빌드·자동 회귀 검증은 Python 환경과 Node.js 24를 준비한 뒤 다음 순서로 실행합니다. npm 패키지 설치는 필요 없습니다.
-
-```bash
-python frontend/build_web.py
-node --test --test-isolation=none frontend/tests/*.test.mjs
-python -B frontend/tests/output-safety.test.py
-python -B frontend/tests/verify-core-examples.py
-python -m pytest -q tests frontend/tests/test_local_launcher.py
-```
-
-CI는 생성된 JavaScript의 `node --check`도 실행합니다. 빌드를 먼저 수행하므로 생성물 제공 테스트를 빌드 누락으로 건너뛰지 않습니다. 위 자동 검증은 실제 브라우저 조작이나 TCP HTTP 검증을 대신하지 않습니다. 해당 절차는 [프론트 안내](frontend/README.md#검증)를 참고하세요.
 
 Unit tests:
 

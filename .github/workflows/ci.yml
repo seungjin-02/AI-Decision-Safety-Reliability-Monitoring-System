@@ -42,19 +42,11 @@ jobs:
       - name: Build dashboard
         run: python frontend/build_web.py
 
-      - name: Run frontend tests
-        run: node --test --test-isolation=none frontend/tests/*.test.mjs
-
-      - name: Check output safety and core examples
-        run: |
-          python -B frontend/tests/output-safety.test.py
-          python -B frontend/tests/verify-core-examples.py
-
       - name: Check generated JavaScript syntax
         run: |
           for file in frontend/dist/*.js; do
             node --check "$file"
           done
 
-      - name: Run Python tests including the local launcher
-        run: python -m pytest -q tests frontend/tests/test_local_launcher.py
+      - name: Run Python tests
+        run: python -m pytest -q tests

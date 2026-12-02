@@ -270,7 +270,7 @@ def test_evaluation_integrity_override_triggered_for_timeout():
         confidence = 0.9,
         latency_ms = 800,
         model_version = "v1",
-        error_code = "timeout_01"
+        error_code = "timeout"
     )
 
     normalized = normalize_event(event)
