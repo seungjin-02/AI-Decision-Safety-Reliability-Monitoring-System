@@ -457,7 +457,7 @@ recommended_actions:
 
 ## 테스트 전략
 
-Python 테스트는 `tests/`의 여섯 영역과 별도 프론트 실행기 테스트로 구성됩니다. 프론트 상태·렌더링 회귀는 Node 테스트로 검증하며, 실제 HTTP와 브라우저 검증은 별도로 실행합니다.
+Python 테스트는 `tests/`의 여섯 영역으로 구성됩니다. 실제 HTTP와 브라우저를 사용하는 Playwright 테스트는 `frontend/test_dashboard_e2e.py`에서 별도로 실행합니다.
 
 ```text
 tests/
@@ -614,7 +614,7 @@ tests/
 frontend/
   src/
   fixtures/
-  tests/
+  test_dashboard_e2e.py
   build_web.py
   README.md
   DESIGN.md
@@ -701,17 +701,7 @@ Python 기본 테스트 실행 (`pytest.ini`의 기본 대상은 `tests/`):
 python -m pytest -v
 ```
 
-CI와 같은 빌드·자동 회귀 검증은 Python 환경과 Node.js 24를 준비한 뒤 다음 순서로 실행합니다. npm 패키지 설치는 필요 없습니다.
-
-```bash
-python frontend/build_web.py
-node --test --test-isolation=none frontend/tests/*.test.mjs
-python -B frontend/tests/output-safety.test.py
-python -B frontend/tests/verify-core-examples.py
-python -m pytest -q tests frontend/tests/test_local_launcher.py
-```
-
-CI는 생성된 JavaScript의 `node --check`도 실행합니다. 빌드를 먼저 수행하므로 생성물 제공 테스트를 빌드 누락으로 건너뛰지 않습니다. 위 자동 검증은 실제 브라우저 조작이나 TCP HTTP 검증을 대신하지 않습니다. 해당 절차는 [프론트 안내](frontend/README.md#검증)를 참고하세요.
+CI는 대시보드 빌드, 생성 JavaScript 구문 검사 및 기본 Python 테스트를 실행합니다. 브라우저 테스트의 설치·실행 방법은 [프론트 안내](frontend/README.md#검증)를 참고하세요.
 
 Unit tests:
 
@@ -819,7 +809,7 @@ python -m pytest tests/Benchmark_Test -v
 - 단위·통합·설계 불변 조건·API·DB·벤치마크 workload 테스트
 - 고정된 1,000건 workload와 3회 벤치마크 기준선, GitHub Actions CI
 - 같은 출처의 `/dashboard/`, 조건 조회·더보기·ID 상세 조회와 세 가지 읽기 보기
-- 프론트 상태·출력 안전성·core 예시 비교·실행기 검증의 CI 연결
+- Python Playwright 기반 대시보드 접근 및 API 평가 결과의 목록·상세 표시 검증 (별도 실행)
 
 현재 제공하지 않는 항목은 다음과 같습니다 (구현 일정은 정하지 않았습니다).
 

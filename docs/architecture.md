@@ -781,7 +781,7 @@ EvaluateResponse-compatible dict
 - 프론트는 서버의 level·human_required·점수·권장 조치를 재계산하지 않는다.
 - 조회 응답의 생성 trace와 현재 GET 요청 trace를 구분한다.
 
-이 제약은 unit, integration, design invariant, API, DB 및 프론트 회귀 테스트로 보호된다. 실제 브라우저 검증은 Node의 DOM 대역 테스트와 별도로 수행한다.
+core 및 API 제약은 unit, integration, design invariant, API, DB 테스트로 검증한다. 프론트의 기본 접근 및 평가 결과 표시·추적 정보는 별도 Playwright 테스트에서 검증하며, 모든 UI 상태와 출력 안전성을 포괄하지 않는다.
 
 ---
 
@@ -815,8 +815,8 @@ EvaluateResponse-compatible dict
 - pytest 기반 design invariant tests
 - pytest 기반 API tests
 - pytest 기반 DB 및 benchmark workload tests
-- 프론트 상태·렌더링·출력 안전성·core 예시·실행기 검증
-- 프론트 빌드와 자동 회귀 검증을 포함한 CI
+- Python Playwright 기반 대시보드 접근 및 평가 결과 조회 검증 (별도 실행)
+- 프론트 빌드·JavaScript 구문 검사·기본 Python 테스트를 포함한 CI
 ```
 
 현재 포함되지 않은 것:

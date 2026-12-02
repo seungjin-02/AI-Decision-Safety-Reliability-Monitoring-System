@@ -216,7 +216,7 @@ def get_alerts_endpoint(search_query: Annotated[AlertSearchQuery, Query()], repo
     next_cursor: AlertCursorResponse | None = None
 
     if has_next_page:
-        cursor_source = page_details[-1] # next_cusor 기준
+        cursor_source = page_details[-1] # next_cursor 기준
 
         next_cursor = AlertCursorResponse(
             created_at=cursor_source.created_at,

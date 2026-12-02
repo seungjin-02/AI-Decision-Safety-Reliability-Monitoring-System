@@ -40,7 +40,7 @@
 
 ## 2. 테스트 디렉터리
 
-`tests/`의 Python 테스트는 여섯 영역으로 분리되어 있다. 프론트 테스트와 실행기는 `frontend/tests/`에서 별도로 검증한다.
+`tests/`의 Python 테스트는 여섯 영역으로 분리되어 있다. 브라우저 테스트는 `frontend/test_dashboard_e2e.py`에서 별도로 실행한다.
 
 ```text
 tests/
@@ -538,15 +538,10 @@ test_dashboard.py
 
 | 검증 | 보호하는 범위 | 별도 확인이 필요한 범위 |
 |---|---|---|
-| `frontend/tests/*.test.mjs` | 실제 adapter·controller·render의 입력·응답 검증, 필터·더보기·상세 출처, 늦은 응답·포커스 의도, 서버 판단값 보존 | 제한된 DOM 대역을 사용하므로 실제 브라우저 레이아웃·포커스 동작 |
-| `output-safety.test.py` | HTML·속성·인라인 JSON의 동적 문자열 출력 안전성 | 실제 브라우저의 전체 보안·접근성 검증 |
-| `verify-core-examples.py` | 합성 여섯 예시와 실제 core 결과·GET 노출 계약 비교 | 모든 가능한 이벤트와 규칙 조합 |
-| `test_local_launcher.py` | DB 선택·기존 데이터 보존·포트 충돌·빌드/서버 호출 연결 | 실제 서버 프로세스와 브라우저 실행 |
-| `tests/API_Test/`의 TestClient | API·DB·오류·trace·정적 제공 | 실제 TCP 네트워크 |
-| `verify-query-controls.py` | 격리 DB·실제 TCP HTTP에서 240건 생성, 조건·양방향 페이지 이동·GET 결과 대조 | 브라우저 화면 조작 |
-| `browser-query-controls.mjs` | 실제 Chrome의 입력·이동·보기·포커스·네트워크 요청·화면 폭 검증 | 접근성 표준 전체 준수와 운영 배포 |
+| `tests/API_Test/`의 TestClient | API·DB·오류·trace·정적 제공 | 실제 TCP 네트워크 및 브라우저 |
+| `frontend/test_dashboard_e2e.py` | 실제 HTTP 접근, 평가 응답, 목록의 event_id 및 WARN, 상세 클릭 후 event_id와 생성 trace_id | 필터·페이지네이션·오류 복구·출력 안전성·접근성 전체 |
 
-CI는 빌드·Node 회귀·출력 안전성·core 비교·생성 JavaScript 구문·Python 테스트 및 실행기 검증을 실행한다. 실제 TCP HTTP·Chrome 검증은 별도 실행하며, CI 통과로 대신 보고하지 않는다. 데이터와 증거 파일을 보존하는 명령은 [프론트 안내](../frontend/README.md#검증)를 따른다.
+CI는 빌드·생성 JavaScript 구문·기본 Python 테스트를 실행한다. Playwright는 격리 DB를 사용하는 별도 수동 실행이며, CI 통과로 브라우저 검증을 대신 보고하지 않는다. 실행 절차는 [프론트 안내](../frontend/README.md#검증)를 따른다.
 
 ---
 
@@ -614,17 +609,15 @@ Python 기본 테스트 실행 (기본 대상은 `tests/`이며 프론트 전체
 python -m pytest -v
 ```
 
-CI와 같은 자동 회귀 검증 (Python 환경과 Node.js 24, npm 패키지 설치 불필요):
+CI와 같은 기본 검증 (Python 환경과 Node.js 24):
 
 ```bash
 python frontend/build_web.py
-node --test --test-isolation=none frontend/tests/*.test.mjs
-python -B frontend/tests/output-safety.test.py
-python -B frontend/tests/verify-core-examples.py
-python -m pytest -q tests frontend/tests/test_local_launcher.py
+for file in frontend/dist/*.js; do node --check "$file"; done
+python -m pytest -q tests
 ```
 
-CI는 생성된 `frontend/dist/*.js`에 `node --check`도 적용한다. 위 명령은 실제 HTTP·브라우저 검증이나 벤치마크 측정 실행을 포함하지 않는다. `test_local_launcher.py`는 기본 `testpaths=tests` 밖에 있으므로 명시적으로 전달한다.
+브라우저 테스트는 [프론트 안내](../frontend/README.md#검증)의 서버 실행 및 Chromium 설치 절차를 따른다. 위 CI 명령은 실제 브라우저 검증이나 벤치마크 측정을 포함하지 않는다.
 
 Unit test만 실행:
 
